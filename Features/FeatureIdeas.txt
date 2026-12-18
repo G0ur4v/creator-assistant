@@ -1,0 +1,15 @@
+1. Add Tab for blogs, people can share their experiences through blogs. (Anonymously/Profile)
+2. Discussion Tab:
+    1. Here users can discuss about brand deal, their paytment number, etc
+    2. As of now let's keep this completely anonymous.
+    3. Brand/People/Places/or anything substantial or can create or offend people, in the comments should be the commentors responsibility.
+       Although it's anonymous be respectful.
+3. Brand Campaingn Tab:
+     1. Brands can add their Campaingn.
+     2. Creators can reachout to their Campaingn via mail given.
+     3. We can add a direct mail to option so that user can directly mail as well, by uploading documents related to profile.
+     4. This wil make easy for brands to choose certain influencer/creator.
+            1. we can create a functionality to save all the responses which will be there for a Campaingn and then using some algorithm
+               show the brand top 10 to 50 based influencer
+                 1. Algorithm: Based on Niche, follower, views, engagement, commercials, previous collabs with niche brand etc.
+

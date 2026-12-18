@@ -16,7 +16,7 @@ export function Privacy() {
   return <article className="info-page"><span className="eyebrow">PRIVACY BY DESIGN</span><h1>Privacy policy</h1><PrivacyBadge />
     <h2>What stays on this device</h2><p>Creator Desk saves your invoice profile, logo and invoice sequence in this browser’s local storage. All other tool inputs, photos and signatures are held in memory while you use the relevant tool. Exported files remain wherever you save or share them.</p>
     <h2>No uploads or tracking</h2><p>Creator Desk has no application backend, accounts, analytics, tracking scripts, or live ads. The static host delivers the app and may log ordinary requests for pages and assets. Tool inputs are not sent to the host.</p>
-    <h2>Payments, sharing, and contact</h2><p>Payment codes encode the information you enter. Scanning them, sharing downloaded files, or choosing to send email through your own mail client is a separate action you control.</p>
+    <h2>Payments, sharing, and contact</h2><p>Payment codes encode the information you enter. Scanning them, sharing downloaded files, or choosing to send email through your own mail client is a separate action you control. Creator Desk processes uploaded images locally for previews and exports.</p>
     <h2>Delete your saved data</h2><p>This clears only Creator Desk data in this browser and resets the current session. It does not delete downloaded files or copies on other devices.</p><ClearAllData />
   </article>
 }

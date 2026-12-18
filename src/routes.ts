@@ -6,9 +6,10 @@ import Invoice from './pages/Invoice'
 import Rates from './pages/Rates'
 import MediaKit from './pages/MediaKit'
 import Contract from './pages/Contract'
+import PdfSigner from './pages/PdfSigner'
 import { About, Contact, NotFound, Privacy } from './pages/Info'
 
-const toolPages = [Invoice, Rates, MediaKit, Contract]
+const toolPages = [Invoice, Rates, MediaKit, Contract, PdfSigner]
 export const pages = [
   { path: '/', Component: Home, handle: homeMeta },
   ...tools.map((tool, index) => ({ path: tool.path, Component: toolPages[index], handle: { title: tool.label, description: tool.description } })),

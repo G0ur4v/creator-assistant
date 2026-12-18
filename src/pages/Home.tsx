@@ -7,7 +7,7 @@ export default function Home() {
     <section className="hero">
       <div className="hero-copy"><span className="eyebrow"><span className="dot" /> THE INDEPENDENT CREATOR TOOLKIT</span>
         <h1>Make the work.<br /> <em>We’ll help with<br className="hero-break" /> the paperwork.</em></h1>
-        <p>Invoices, rate cards, media kits, and sponsorship contracts. Four free tools to run your creator business without giving up your data.</p>
+        <p>Invoices, rate cards, media kits, sponsorship contracts, and PDF signing. Five free tools to run your creator business without giving up your data.</p>
         <div className="flex flex-wrap gap-3"><a className="button primary" href="#tools">Explore the tools <ArrowDown size={17} /></a><Link className="button secondary" to="/privacy-policy">How privacy works <ArrowUpRight size={16} /></Link></div>
       </div>
       <div className="hero-art" aria-hidden="true">

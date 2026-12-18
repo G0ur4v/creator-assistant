@@ -1,6 +1,6 @@
 # Creator Desk
 
-Creator Desk is a free, client-side toolkit for content creators: invoices with payment QR codes, brand-deal rate estimates, one-page media kits, and sponsorship agreements with drawn signatures.
+Creator Desk is a free, client-side toolkit for content creators: invoices with payment QR codes, brand-deal rate estimates, one-page media kits, sponsorship agreements, and a PDF signer.
 
 ## Develop and verify
 
@@ -33,3 +33,4 @@ Set `VITE_CONTACT_EMAIL` to a monitored support address at build time to enable 
 - **Clear All Local Data** removes Creator Desk's stored values and resets the current session, not files that have already been downloaded.
 - PDF files are A4 and use a high-resolution snapshot of the preview. Rate cards and media kits fit one page and also export as 2,100-pixel-wide PNGs. For selectable text, use the browser's Print → Save as PDF.
 - Payment QR codes encode a UPI request or the supplied HTTPS payment link; Creator Desk does not move money or verify payment. A drawn signature is an image, not a verified electronic-signature workflow.
+- **PDF Signer** opens unlocked PDFs up to 50 MB. Draw, upload, or type a signature, place it on one or more pages, and drag or resize each mark before downloading a signed copy. The PDF and signatures stay in browser memory until you leave the tool. A visible signature is not a certificate-based digital signature.

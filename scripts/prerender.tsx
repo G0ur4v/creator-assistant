@@ -18,7 +18,7 @@ for (const page of [...pages, missing]) {
     .replace(/<title>.*?<\/title>/, `<title>${escape(page.handle.title)} | Creator Desk</title>`)
     .replace(/<meta name="description" content="[^"]*" ?\/?>/, `<meta name="description" content="${escape(page.handle.description)}" />`)
     .replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'" />${notFound ? '\n    <meta name="robots" content="noindex" />' : ''}`)
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'" />${notFound ? '\n    <meta name="robots" content="noindex" />' : ''}`)
     .replace('<div id="root"></div>', () => `<div id="root">${html}</div>`)
   await mkdir(dirname(target), { recursive: true })
   await writeFile(target, content)

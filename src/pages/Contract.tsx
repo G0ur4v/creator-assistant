@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import SignaturePad from '../components/SignaturePad'
+import SignaturePad, { type SignatureMode } from '../components/SignaturePad'
 import { Area, Guide, NumberField, Section, Text, Toggle, Workspace } from '../components/Workspace'
 import type { Contract } from '../types'
 
@@ -7,11 +7,17 @@ const initial: Contract = { creator: '', brand: '', campaign: '', deliverables: 
 
 export default function ContractPage() {
   const [contract, setContract] = useState(initial)
-  const [signature, setSignature] = useState('')
+  const [signatureMode, setSignatureMode] = useState<SignatureMode>('draw')
+  const [drawnSignature, setDrawnSignature] = useState('')
+  const [uploadedSignature, setUploadedSignature] = useState('')
+  const [typedSignature, setTypedSignature] = useState('')
   const update = <K extends keyof Contract>(key: K, value: Contract[K]) => setContract(current => ({ ...current, [key]: value }))
   const creator = contract.creator.trim() || '[Creator name]'
   const brand = contract.brand.trim() || '[Brand name]'
   const deliverables = contract.deliverables.split('\n').map(item => item.trim()).filter(Boolean)
+  const signatureImage = signatureMode === 'upload' ? uploadedSignature : signatureMode === 'draw' ? drawnSignature : ''
+  const signatureAlt = signatureMode === 'upload' ? 'Uploaded creator signature' : 'Drawn creator signature'
+  const showTypedSignature = signatureMode === 'type' && Boolean(typedSignature.trim())
   return <>
     <Workspace title="Sponsorship Contract Generator" description="Draft a plain-English scope of work and sign it on your device. This template is not legal advice." filename="creator-sponsorship-agreement" editor={<>
       <Section title="Campaign details">
@@ -25,7 +31,12 @@ export default function ContractPage() {
         <Area label="Payment terms (include amount and currency)" value={contract.payment} set={value => update('payment', value)} />
         <Toggle label="Include cancellation / kill fee clause" checked={contract.kill} set={value => update('kill', value)} />
       </Section>
-      <Section title="Digital signature"><SignaturePad value={signature} set={setSignature} /></Section>
+      <Section title="Digital signature"><SignaturePad
+        mode={signatureMode} setMode={setSignatureMode}
+        drawing={drawnSignature} setDrawing={setDrawnSignature}
+        image={uploadedSignature} setImage={setUploadedSignature}
+        typedName={typedSignature} setTypedName={setTypedSignature}
+      /></Section>
     </>}>
       <div className="doc-heading"><div><p className="doc-kicker">SCOPE OF WORK</p><h2>Sponsorship agreement</h2><p>{contract.campaign.trim() || '[Campaign name]'}</p></div></div>
       <div className="doc-grid"><section><h3>Creator</h3><p>{creator}</p></section><section><h3>Brand</h3><p>{brand}</p></section></div>
@@ -38,13 +49,16 @@ export default function ContractPage() {
         <section><h3>4. Payment</h3><p>{contract.payment.trim() || '[Add agreed amount, currency and payment schedule.]'}</p></section>
         {contract.kill && <section><h3>5. Cancellation</h3><p>If the brand cancels after work begins without a material breach by the creator, it will pay for completed work and approved, non-refundable expenses, up to the agreed campaign fee. Any advance is credited against this amount.</p></section>}
       </div>
-      <div className="doc-grid signature-block"><section>{signature && <img src={signature} alt="Drawn creator signature" />}<h3>Creator signature</h3><p>{creator}</p></section><section><h3>Brand signature</h3><p>{brand}</p></section></div>
-      <p className="doc-note">Template only, not legal advice. Review and adapt the terms before signing. A drawn signature is an image and does not provide identity verification or an audit trail.</p>
+      <div className="doc-grid signature-block"><section>
+        {showTypedSignature ? <p className="typed-signature">{typedSignature.trim()}</p> : signatureImage && <img src={signatureImage} alt={signatureAlt} />}
+        <h3>Creator signature</h3><p>{creator}</p>
+      </section><section><h3>Brand signature</h3><p>{brand}</p></section></div>
+      <p className="doc-note">Template only, not legal advice. Review and adapt the terms before signing. Drawn, uploaded, and typed signatures are not verified and do not provide an identity check or audit trail.</p>
     </Workspace>
     <Guide title="Before you sign a sponsorship deal" entries={[
       { question: 'What should both parties confirm?', answer: 'Confirm legal names, deliverable formats, posting dates, approvals, revision rounds, required disclosures, fees, currency, due dates, and cancellation costs. Record any changes in writing before doing extra work.' },
       { question: 'Is organic usage the same as paid usage?', answer: 'No. Organic reposting is distinct from paid ads, whitelisting, sublicensing, and substantially editing the original content. Define channels, term, territory, and any separate approval or renewal fee.' },
-      { question: 'Does the signature pad verify signatures?', answer: 'No. The tool embeds a drawn image into the download. It does not authenticate the signer, capture consent from the brand, or provide an audit trail. Choose a signing method appropriate for your agreement and jurisdiction.' },
+      { question: 'Does the signature pad verify signatures?', answer: 'No. The tool embeds a signature you draw or upload, or the name you type, into the download. It does not authenticate the signer, capture consent from the brand, or provide an audit trail. Choose a signing method appropriate for your agreement and jurisdiction.' },
     ]} />
   </>
 }
