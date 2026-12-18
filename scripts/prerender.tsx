@@ -5,11 +5,12 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { missing, pages, routes } from '../src/routes'
 
 const template = await readFile(join('dist', 'index.html'), 'utf8')
+const basename = import.meta.env.BASE_URL
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 for (const page of [...pages, missing]) {
   const notFound = page === missing
   const path = notFound ? '/404' : page.path
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  const router = createMemoryRouter(routes, { basename, initialEntries: [`${basename}${path.slice(1)}`] })
   const html = renderToString(<RouterProvider router={router} />)
   router.dispose()
   const target = notFound ? join('dist', '404.html') : join('dist', path.slice(1), 'index.html')

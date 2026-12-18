@@ -15,11 +15,15 @@ npm run build
 npm run preview
 ```
 
+Open `/creator-assistant/` on the local dev or preview server.
+
 In development, filter the browser console for `[Creator Desk]` (enable verbose logs to see debug events). Warnings and errors remain visible in production. Logs contain event labels only, not form values, images, payment links, or signatures.
 
 ## Deploy
 
-Publish `dist` to an HTTPS static host. There is no runtime server. The build prerenders all eight routes with page metadata and writes `404.html`. Configure the host to serve directory indexes (for example, `/invoice-generator` should resolve to `/invoice-generator/index.html`) and to use `404.html` for unknown paths. Use the site root as the base path.
+In the GitHub repository, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. The Pages workflow builds and publishes `dist` on pushes to `master`; you can also run it manually from the Actions tab. The project site is [g0ur4v.github.io/creator-assistant/](https://g0ur4v.github.io/creator-assistant/).
+
+The app is built for `/creator-assistant/` and needs no runtime server. For another HTTPS static host, serve `dist` under that same path. Serve route directories through their `index.html` files (for example, `/creator-assistant/invoice-generator/` serves `dist/invoice-generator/index.html`), and use the generated `404.html` for unknown paths.
 
 Set `VITE_CONTACT_EMAIL` to a monitored support address at build time to enable the Contact page's mail link. The app does not send email; the link opens the user's mail client. Advertisement slots are placeholders only. Adding real ads or analytics would change the privacy model and is not part of this app.
 

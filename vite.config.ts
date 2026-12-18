@@ -6,15 +6,19 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/creator-assistant/',
   plugins: [react(), tailwindcss(), {
     name: 'creator-desk-preview-indexes',
     configurePreviewServer(server) {
       const output = resolve(server.config.root, server.config.build.outDir)
+      const { base } = server.config
       server.middlewares.use((request, _response, next) => {
         const [path = '', query] = (request.url ?? '').split(/\?(.*)/s, 2)
-        const directory = /^\/([a-z]+(?:-[a-z]+)*)\/?$/.exec(path)?.[1]
+        const directory = path.startsWith(base)
+          ? /^([a-z]+(?:-[a-z]+)*)\/?$/.exec(path.slice(base.length))?.[1]
+          : undefined
         if (directory && existsSync(resolve(output, directory, 'index.html'))) {
-          request.url = `/${directory}/index.html${query ? `?${query}` : ''}`
+          request.url = `${base}${directory}/index.html${query ? `?${query}` : ''}`
         }
         next()
       })
