@@ -23,7 +23,9 @@ In development, filter the browser console for `[Creator Desk]` (enable verbose 
 
 In the GitHub repository, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. The Pages workflow builds and publishes `dist` on pushes to `master`; you can also run it manually from the Actions tab. The project site is [g0ur4v.github.io/creator-assistant/](https://g0ur4v.github.io/creator-assistant/).
 
-The app is built for `/creator-assistant/` and needs no runtime server. For another HTTPS static host, serve `dist` under that same path. Serve route directories through their `index.html` files (for example, `/creator-assistant/invoice-generator/` serves `dist/invoice-generator/index.html`), and use the generated `404.html` for unknown paths.
+The app needs no runtime server. Its base path defaults to `/creator-assistant/` for GitHub Pages. To deploy to Cloudflare Pages, connect the repository and configure the production branch as `master`, build command as `npm run build`, and output directory as `dist`; set `DEPLOY_BASE` to `/` and `NODE_VERSION` to `24`. Cloudflare builds independently from the GitHub Pages workflow, which can remain enabled.
+
+The build prerenders route directories (for example, `/invoice-generator/` serves `dist/invoice-generator/index.html`) and generates `dist/404.html`. For another HTTPS static host, set `DEPLOY_BASE` to the path where the app will be served; use `/` for the domain root.
 
 Set `VITE_CONTACT_EMAIL` to a monitored support address at build time to enable the Contact page's mail link. The app does not send email; the link opens the user's mail client. Advertisement slots are placeholders only. Adding real ads or analytics would change the privacy model and is not part of this app.
 

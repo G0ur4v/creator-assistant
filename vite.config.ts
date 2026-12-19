@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/creator-assistant/',
+  base: process.env.DEPLOY_BASE ?? '/creator-assistant/',
   plugins: [react(), tailwindcss(), {
     name: 'creator-desk-preview-indexes',
     configurePreviewServer(server) {
