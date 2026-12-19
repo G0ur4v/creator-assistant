@@ -23,7 +23,7 @@ In development, filter the browser console for `[Creator Desk]` (enable verbose 
 
 In the GitHub repository, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. The Pages workflow builds and publishes `dist` on pushes to `master`; you can also run it manually from the Actions tab. The project site is [g0ur4v.github.io/creator-assistant/](https://g0ur4v.github.io/creator-assistant/).
 
-The app needs no runtime server. Its base path defaults to `/creator-assistant/` for GitHub Pages. To deploy to Cloudflare Pages, connect the repository and configure the production branch as `master`, build command as `npm run build`, and output directory as `dist`; set `DEPLOY_BASE` to `/` and `NODE_VERSION` to `24`. Cloudflare builds independently from the GitHub Pages workflow, which can remain enabled.
+The app needs no runtime server. Its base path defaults to `/creator-assistant/` for GitHub Pages. To deploy to Cloudflare Workers from a connected Git repository, configure the production branch as `master`, build command as `npm run build`, and deploy command as `npx wrangler deploy`; set the build variables `DEPLOY_BASE` to `/` and `NODE_VERSION` to `24`. `wrangler.jsonc` configures `dist` as static assets and serves the generated `404.html` for unknown paths. Cloudflare Workers builds independently from the GitHub Pages workflow, which can remain enabled.
 
 The build prerenders route directories (for example, `/invoice-generator/` serves `dist/invoice-generator/index.html`) and generates `dist/404.html`. For another HTTPS static host, set `DEPLOY_BASE` to the path where the app will be served; use `/` for the domain root.
 
