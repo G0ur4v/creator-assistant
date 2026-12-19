@@ -122,6 +122,7 @@ export default function PdfSigner() {
   const [drawing, setDrawing] = useState('')
   const [image, setImage] = useState('')
   const [typedName, setTypedName] = useState('')
+  const [signatureDate, setSignatureDate] = useState('')
   const signature = { draw: drawing, upload: image, type: typedName.trim() }[mode]
 
   useEffect(() => {
@@ -164,7 +165,7 @@ export default function PdfSigner() {
     setError('')
     setStatus('')
     try {
-      const stamp = await makeStamp(signature, mode === 'type')
+      const stamp = await makeStamp(signature, mode === 'type', signatureDate)
       const box = signatureBox({ x, y }, viewport, stamp)
       const pdf = toPdfStamp(box, (px, py) => viewport.convertToPdfPoint(px, py))
       setStamps(current => [...current, { page, image: stamp.image, box, pdf }])
@@ -217,7 +218,8 @@ export default function PdfSigner() {
         </Section>
         <Section title="2. Create your signature">
           <SignaturePad mode={mode} setMode={setMode} drawing={drawing} setDrawing={setDrawing}
-            image={image} setImage={setImage} typedName={typedName} setTypedName={setTypedName} />
+            image={image} setImage={setImage} typedName={typedName} setTypedName={setTypedName}
+            date={signatureDate} setDate={setSignatureDate} />
         </Section>
       </div>
       <section className="preview-panel" aria-label="PDF preview">

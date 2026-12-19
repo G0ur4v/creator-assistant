@@ -38,7 +38,7 @@ const anchors: Record<Currency, number> = { INR: 80, USD: 1, EUR: 0.9, GBP: 0.8 
 export function rateRanges(rates: Rates) {
   const base = (rates.views * 0.045 + rates.followers * 0.005) * (1 + rates.engagement / 20) *
     (niches[rates.niche as keyof typeof niches] ?? 1) * anchors[rates.currency]
-  const addons = 1 + (rates.paid ? 0.3 : 0) + (rates.exclusive ? 0.2 : 0) + (rates.raw ? 0.15 : 0)
+  const addons = 1 + ((rates.paid ? rates.paidPercent : 0) + (rates.exclusive ? rates.exclusivePercent : 0) + (rates.raw ? rates.rawPercent : 0)) / 100
   const entries = rates.platform === 'Instagram'
     ? [{ label: 'Instagram Reel', factor: 1 }, { label: 'Story Set', factor: 0.4 }]
     : [{ label: 'YouTube Short', factor: 0.65 }, { label: 'Integrated Video', factor: 1.25 }, { label: 'Dedicated Video', factor: 2 }]
@@ -46,4 +46,20 @@ export function rateRanges(rates: Rates) {
     const market = base * factor * addons
     return { label, low: Math.round(market * 0.75), market: Math.round(market), high: Math.round(market * 1.35) }
   })
+}
+
+export function customRateSummary(prices: {
+  low: number; market: number; high: number
+  include: { low: boolean; market: boolean; high: boolean }
+}, currency: Currency) {
+  const parts: string[] = []
+  if (prices.include.low && prices.include.high) {
+    parts.push(`Range ${money(prices.low, currency)}–${money(prices.high, currency)}`)
+  } else if (prices.include.low) {
+    parts.push(`From ${money(prices.low, currency)}`)
+  } else if (prices.include.high) {
+    parts.push(`Up to ${money(prices.high, currency)}`)
+  }
+  if (prices.include.market) parts.push(`Market ${money(prices.market, currency)}`)
+  return parts.join(' · ') || '—'
 }

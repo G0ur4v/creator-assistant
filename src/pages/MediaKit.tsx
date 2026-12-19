@@ -1,16 +1,39 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { ExternalLink, FilePlus } from 'lucide-react'
 import { Area, Field, Guide, ImageField, NumberField, Section, Text, Workspace } from '../components/Workspace'
 import type { MediaKit } from '../types'
+import { debug } from '../utils/debug'
+import { pdfAttachmentMaxMb, readPdfAttachment } from '../utils/pdfMerge'
 
 const initial: MediaKit = { photo: '', name: '', handle: '', bio: '', niches: '', followers: 0, reach: 0, views: 0, engagement: 0, ages: '', locations: '', gender: '', brands: '', theme: 'light' }
 const split = (value: string) => value.split(/[,\n]/).map(item => item.trim()).filter(Boolean)
 
 export default function MediaKitPage() {
   const [kit, setKit] = useState(initial)
+  const [report, setReport] = useState<Awaited<ReturnType<typeof readPdfAttachment>>>()
+  const [reportPending, setReportPending] = useState(false)
+  const [reportError, setReportError] = useState('')
+  const reportInput = useId()
   const update = <K extends keyof MediaKit>(key: K, value: MediaKit[K]) => setKit(current => ({ ...current, [key]: value }))
   const demographics = [['Age brackets', kit.ages], ['Top cities / countries', kit.locations], ['Gender split', kit.gender]].filter(([, value]) => value.trim())
+  async function attachReport(file: File) {
+    setReportError('')
+    if (!file.size || file.size > pdfAttachmentMaxMb * 1024 * 1024) {
+      setReportError(`Choose a non-empty PDF no larger than ${pdfAttachmentMaxMb} MB.`)
+      return
+    }
+    setReportPending(true)
+    try {
+      setReport(await readPdfAttachment(file))
+      debug('Insights PDF attached locally')
+    } catch {
+      debug('Insights PDF could not be opened', 'warn')
+      setReportError('Could not open this file. Choose a valid, unlocked PDF.')
+    } finally { setReportPending(false) }
+  }
   return <>
-    <Workspace title="One-Page Media Kit Builder" description="Give brands a quick, professional snapshot of who you are and who you reach." filename="creator-media-kit" png singlePage editor={<>
+    <Workspace title="One-Page Media Kit Builder" description="Give brands a quick, professional snapshot of who you are and who you reach." filename="creator-media-kit" png singlePage
+      pdfAttachment={report?.bytes} pdfAttachmentPending={reportPending} editor={<>
       <Section title="Creator profile">
         <ImageField label="Upload profile photo" value={kit.photo} set={value => update('photo', value)} />
         <div className="field-grid"><Text label="Creator name" value={kit.name} set={value => update('name', value)} /><Text label="Handle" placeholder="@yourhandle" value={kit.handle} set={value => update('handle', value)} /></div>
@@ -30,6 +53,31 @@ export default function MediaKitPage() {
         <Text label="Gender split" placeholder="Women: 60%, Men: 35%, Other: 5%" max={180} value={kit.gender} set={value => update('gender', value)} />
       </Section>
       <Section title="Past brand collaborations"><Area label="Brand names (one per line or comma-separated)" value={kit.brands} set={value => update('brands', value)} max={240} /></Section>
+      <Section title="Edits insights PDF (optional)">
+        <p>Attach your account analytics as supporting evidence for brands.</p>
+        <div className="export-actions">
+          <a className="button secondary" href="https://apps.apple.com/us/app/edits-video-editor/id6738967378" target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Open Edits on iOS</a>
+          <a className="button secondary" href="https://play.google.com/store/apps/details?id=com.instagram.basel" target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Open Edits on Android</a>
+        </div>
+        <ol className="list-decimal pl-5 text-sm">
+          <li>Open Edits on your phone and go to Insights.</li>
+          <li>Download the metrics PDF and save it to Files or Downloads.</li>
+          <li>Return to this tab and select the downloaded PDF.</li>
+        </ol>
+        <div className="image-field">
+          <label htmlFor={reportInput} className="button secondary"><FilePlus size={16} aria-hidden="true" /> Select downloaded PDF</label>
+          <input id={reportInput} className="visually-hidden" type="file" accept=".pdf,application/pdf" disabled={reportPending} onChange={event => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file) void attachReport(file)
+          }} />
+          {report && <button className="text-button" type="button" disabled={reportPending} onClick={() => { setReport(undefined); setReportError('') }}>Remove report</button>}
+        </div>
+        {reportPending && <p role="status">Checking PDF…</p>}
+        {reportError && <p className="error" role="alert">{reportError}{report && ' Your previous report is still attached.'}</p>}
+        {report && <p className="pdf-filename" role="status">Attached: {report.name} ({report.pageCount} {report.pageCount === 1 ? 'page' : 'pages'})</p>}
+        <p className="pdf-filename">PDF up to {pdfAttachmentMaxMb} MB. The report stays in this tab and is appended after the kit when you select Download PDF. PNG includes the kit only.</p>
+      </Section>
     </>}>
       <article className={`kit-doc ${kit.theme === 'dark' ? 'kit-dark' : ''}`}>
         <div className="doc-heading"><div><p className="doc-kicker">CREATOR MEDIA KIT</p><h2>{kit.name || 'Your name'}</h2><p>{kit.handle || '@yourhandle'}</p></div>{kit.photo && <img className="profile-photo" src={kit.photo} alt="Creator profile" />}</div>

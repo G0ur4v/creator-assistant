@@ -82,22 +82,25 @@ export function ImageField({ label, value, set }: { label: string; value: string
   </div>
 }
 
-export function Workspace({ title, description, editor, children, filename, png = false, singlePage = false }: {
+export function Workspace({ title, description, editor, children, filename, png = false, singlePage = false, pdfAttachment, pdfAttachmentPending = false }: {
   title: string; description: string; editor: ReactNode; children: ReactNode; filename: string; png?: boolean; singlePage?: boolean
+  pdfAttachment?: Uint8Array; pdfAttachmentPending?: boolean
 }) {
   const preview = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<{ text: string; error: boolean }>()
   async function save(format: 'pdf' | 'png') {
-    if (!preview.current || busy) return
+    if (!preview.current || busy || (format === 'pdf' && pdfAttachmentPending)) return
     setBusy(true)
     setStatus(undefined)
     try {
-      await exportDocument(preview.current, filename, format, singlePage)
+      await exportDocument(preview.current, filename, format, singlePage, format === 'pdf' ? pdfAttachment : undefined)
       setStatus({ text: `${format.toUpperCase()} download prepared.`, error: false })
     } catch {
       debug(`${format} export failed`, 'error')
-      setStatus({ text: 'Could not export. Try again, or use your browser’s Print option for PDF.', error: true })
+      setStatus({ text: format === 'pdf' && pdfAttachment
+        ? 'Could not export with the attached PDF. Try again, or replace or remove the attachment.'
+        : 'Could not export. Try again, or use your browser’s Print option for PDF.', error: true })
     } finally { setBusy(false) }
   }
   return <>
@@ -107,7 +110,7 @@ export function Workspace({ title, description, editor, children, filename, png 
       <section className="preview-panel" aria-label="Live preview">
         <div className="preview-toolbar"><h2><Eye size={17} /> Live preview</h2><div className="export-actions">
           {png && <button className="button secondary" disabled={busy} onClick={() => void save('png')}><FileImage size={16} /> Download PNG</button>}
-          <button className="button primary" disabled={busy} onClick={() => void save('pdf')}><Download size={16} /> Download PDF</button>
+          <button className="button primary" disabled={busy || pdfAttachmentPending} onClick={() => void save('pdf')}><Download size={16} /> Download PDF</button>
         </div></div>
         {busy && <p className="export-status" role="status">Preparing your download…</p>}
         {status && <p className={`export-status ${status.error ? 'error' : ''}`} role={status.error ? 'alert' : 'status'}>{status.error && <AlertCircle size={16} />}{status.text}</p>}

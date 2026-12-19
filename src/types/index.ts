@@ -1,6 +1,6 @@
 export type Currency = 'INR' | 'USD' | 'EUR' | 'GBP'
 export type Profile = {
-  name: string; email: string; address: string; logo: string
+  name: string; email: string; address: string; logo: string; pan: string
   upi: string; bank: string; ifsc: string; paymentLink: string
 }
 export type Line = { id: string; label: string; quantity: number; rate: number }
@@ -12,6 +12,7 @@ export type Invoice = {
 export type Rates = {
   platform: 'Instagram' | 'YouTube'; followers: number; views: number; engagement: number
   niche: string; currency: Currency; paid: boolean; exclusive: boolean; raw: boolean
+  paidPercent: number; exclusivePercent: number; rawPercent: number
 }
 export type MediaKit = {
   photo: string; name: string; handle: string; bio: string; niches: string

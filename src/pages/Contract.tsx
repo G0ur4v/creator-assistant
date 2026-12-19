@@ -11,6 +11,7 @@ export default function ContractPage() {
   const [drawnSignature, setDrawnSignature] = useState('')
   const [uploadedSignature, setUploadedSignature] = useState('')
   const [typedSignature, setTypedSignature] = useState('')
+  const [signatureDate, setSignatureDate] = useState('')
   const update = <K extends keyof Contract>(key: K, value: Contract[K]) => setContract(current => ({ ...current, [key]: value }))
   const creator = contract.creator.trim() || '[Creator name]'
   const brand = contract.brand.trim() || '[Brand name]'
@@ -36,6 +37,7 @@ export default function ContractPage() {
         drawing={drawnSignature} setDrawing={setDrawnSignature}
         image={uploadedSignature} setImage={setUploadedSignature}
         typedName={typedSignature} setTypedName={setTypedSignature}
+        date={signatureDate} setDate={setSignatureDate}
       /></Section>
     </>}>
       <div className="doc-heading"><div><p className="doc-kicker">SCOPE OF WORK</p><h2>Sponsorship agreement</h2><p>{contract.campaign.trim() || '[Campaign name]'}</p></div></div>
@@ -51,7 +53,7 @@ export default function ContractPage() {
       </div>
       <div className="doc-grid signature-block"><section>
         {showTypedSignature ? <p className="typed-signature">{typedSignature.trim()}</p> : signatureImage && <img src={signatureImage} alt={signatureAlt} />}
-        <h3>Creator signature</h3><p>{creator}</p>
+        <h3>Creator signature</h3><p>{creator}</p>{signatureDate && <p>Signed on {signatureDate}</p>}
       </section><section><h3>Brand signature</h3><p>{brand}</p></section></div>
       <p className="doc-note">Template only, not legal advice. Review and adapt the terms before signing. Drawn, uploaded, and typed signatures are not verified and do not provide an identity check or audit trail.</p>
     </Workspace>

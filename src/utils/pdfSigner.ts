@@ -16,9 +16,9 @@ export type SignatureStamp = {
 
 const scriptFont = '"Segoe Script", "Bradley Hand", cursive'
 
-export async function makeStamp(value: string, typed: boolean) {
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+export async function makeStamp(value: string, typed: boolean, date = '') {
+  let canvas = document.createElement('canvas')
+  let ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) throw new Error('Signature canvas unavailable')
   if (typed) {
     const font = `italic 90px ${scriptFont}`
@@ -36,6 +36,29 @@ export async function makeStamp(value: string, typed: boolean) {
     canvas.width = image.naturalWidth
     canvas.height = image.naturalHeight
     ctx.drawImage(image, 0, 0)
+  }
+
+  if (date) {
+    ctx.font = '28px Arial'
+    const dateWidth = Math.ceil(ctx.measureText(date).width) + 32
+    const signature = document.createElement('canvas')
+    signature.width = canvas.width
+    signature.height = canvas.height
+    const signatureContext = signature.getContext('2d')
+    if (!signatureContext) throw new Error('Signature canvas unavailable')
+    signatureContext.drawImage(canvas, 0, 0)
+    canvas = document.createElement('canvas')
+    canvas.width = Math.max(signature.width, dateWidth)
+    canvas.height = signature.height + 48
+    const combinedContext = canvas.getContext('2d', { willReadFrequently: true })
+    if (!combinedContext) throw new Error('Signature canvas unavailable')
+    ctx = combinedContext
+    combinedContext.drawImage(signature, (canvas.width - signature.width) / 2, 0)
+    combinedContext.font = '28px Arial'
+    combinedContext.fillStyle = '#171a28'
+    combinedContext.textAlign = 'center'
+    combinedContext.textBaseline = 'middle'
+    combinedContext.fillText(date, canvas.width / 2, signature.height + 24)
   }
 
   // Trim transparent space so clicking places the visible signature, not the drawing pad.

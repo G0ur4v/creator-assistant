@@ -1,4 +1,5 @@
 import { debug } from './debug'
+import { appendPdfPages } from './pdfMerge'
 
 export function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
@@ -11,7 +12,7 @@ export function download(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000)
 }
 
-export async function exportDocument(node: HTMLElement, filename: string, format: 'pdf' | 'png', singlePage: boolean) {
+export async function exportDocument(node: HTMLElement, filename: string, format: 'pdf' | 'png', singlePage: boolean, pdfAttachment?: Uint8Array) {
   debug(`Starting ${format} export`)
   const { default: html2canvas } = await import('html2canvas')
   const canvas = await html2canvas(node, {
@@ -65,7 +66,12 @@ export async function exportDocument(node: HTMLElement, filename: string, format
         y += count
       }
     }
-    download(pdf.output('blob'), `${filename}.pdf`)
+    if (pdfAttachment) {
+      const merged = await appendPdfPages(new Uint8Array(pdf.output('arraybuffer')), pdfAttachment)
+      download(new Blob([merged], { type: 'application/pdf' }), `${filename}.pdf`)
+    } else {
+      download(pdf.output('blob'), `${filename}.pdf`)
+    }
   }
   debug(`${format} download prepared`)
 }

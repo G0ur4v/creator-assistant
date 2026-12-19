@@ -13,9 +13,11 @@ type SignaturePadProps = {
   setImage: (value: string) => void
   typedName: string
   setTypedName: (value: string) => void
+  date: string
+  setDate: (value: string) => void
 }
 
-export default function SignaturePad({ mode, setMode, drawing, setDrawing, image, setImage, typedName, setTypedName }: SignaturePadProps) {
+export default function SignaturePad({ mode, setMode, drawing, setDrawing, image, setImage, typedName, setTypedName, date, setDate }: SignaturePadProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const active = useRef<number | null>(null)
   const [unavailable, setUnavailable] = useState(false)
@@ -78,6 +80,7 @@ export default function SignaturePad({ mode, setMode, drawing, setDrawing, image
       <Text label="Type your signature name" value={typedName} set={setTypedName} max={80} placeholder="Enter your name" />
       <p className="signature-method-help">Your name is shown in a script style.</p>
     </div>
+    <Text label="Signature date" type="date" value={date} set={setDate} />
     {unavailable && <p className="error" role="alert">Drawing is unavailable. You can sign the exported PDF separately.</p>}
   </div>
 }
