@@ -52,9 +52,9 @@ export default function ContractPage() {
         {contract.kill && <section><h3>5. Cancellation</h3><p>If the brand cancels after work begins without a material breach by the creator, it will pay for completed work and approved, non-refundable expenses, up to the agreed campaign fee. Any advance is credited against this amount.</p></section>}
       </div>
       <div className="doc-grid signature-block"><section>
-        {showTypedSignature ? <p className="typed-signature">{typedSignature.trim()}</p> : signatureImage && <img src={signatureImage} alt={signatureAlt} />}
+        <div className="signature-mark">{showTypedSignature ? <p className="typed-signature">{typedSignature.trim()}</p> : signatureImage && <img src={signatureImage} alt={signatureAlt} />}</div>
         <h3>Creator signature</h3><p>{creator}</p>{signatureDate && <p>Signed on {signatureDate}</p>}
-      </section><section><h3>Brand signature</h3><p>{brand}</p></section></div>
+      </section><section><div className="signature-mark" aria-hidden="true"></div><h3>Brand signature</h3><p>{brand}</p></section></div>
       <p className="doc-note">Template only, not legal advice. Review and adapt the terms before signing. Drawn, uploaded, and typed signatures are not verified and do not provide an identity check or audit trail.</p>
     </Workspace>
     <Guide title="Before you sign a sponsorship deal" entries={[
